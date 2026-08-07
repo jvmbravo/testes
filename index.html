@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IPSUDI — Índice de Privação Social de Uberlândia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
+<style>
+  :root{
+    --paper:#F2EFE4;
+    --paper-raised:#FAF8F1;
+    --ink:#1E2B27;
+    --ink-soft:#4B5A54;
+    --ink-mute:#8A9490;
+    --line:#D8D2C1;
+    --line-strong:#B9B29C;
+    --accent:#2C4A47;
+    --accent-soft:#DCE6E0;
+
+    --c1:#1B6B45; /* muito baixo */
+    --c2:#7FBF5B; /* baixo */
+    --c3:#F0D63C; /* medio */
+    --c4:#EE9A34; /* alto */
+    --c5:#D6483B; /* muito alto */
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'IBM Plex Sans',sans-serif;
+    font-size:16px;
+    line-height:1.6;
+  }
+  h1,h2,h3{
+    font-family:'Fraunces',serif;
+    font-weight:500;
+    margin:0 0 .5rem;
+    color:var(--ink);
+  }
+  a{color:var(--accent);}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 24px;}
+
+  /* header */
+  header.site{
+    border-bottom:1px solid var(--line);
+    background:var(--paper);
+    position:sticky;top:0;z-index:20;
+  }
+  .topbar{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:18px 0;
+  }
+  .wordmark{
+    display:flex;align-items:baseline;gap:10px;
+  }
+  .wordmark .mark{
+    font-family:'Fraunces',serif;font-size:22px;font-weight:600;letter-spacing:.02em;
+  }
+  .wordmark .sub{
+    font-size:12px;color:var(--ink-mute);font-family:'IBM Plex Mono',monospace;
+    text-transform:uppercase;letter-spacing:.06em;
+  }
+  nav.tabs{display:flex;gap:2px;}
+  nav.tabs button{
+    appearance:none;border:none;background:none;
+    font-family:'IBM Plex Sans',sans-serif;font-size:14px;font-weight:500;
+    color:var(--ink-soft);
+    padding:10px 14px;cursor:pointer;
+    border-bottom:2px solid transparent;
+  }
+  nav.tabs button:hover{color:var(--ink);}
+  nav.tabs button.active{color:var(--ink);border-bottom-color:var(--accent);}
+
+  /* hero */
+  .hero{padding:52px 0 34px;border-bottom:1px solid var(--line);}
+  .hero h1{font-size:38px;max-width:680px;line-height:1.15;}
+  .hero p.lede{font-size:17px;color:var(--ink-soft);max-width:600px;margin:14px 0 26px;}
+  .scale-strip{display:flex;border:1px solid var(--line-strong);border-radius:3px;overflow:hidden;max-width:560px;}
+  .scale-strip div{flex:1;padding:9px 6px;text-align:center;font-size:11px;font-family:'IBM Plex Mono',monospace;color:#fff;}
+  .scale-strip .c1{background:var(--c1);}
+  .scale-strip .c2{background:var(--c2);color:#1E2B27;}
+  .scale-strip .c3{background:var(--c3);color:#1E2B27;}
+  .scale-strip .c4{background:var(--c4);color:#1E2B27;}
+  .scale-strip .c5{background:var(--c5);}
+  .scale-caption{font-size:12px;color:var(--ink-mute);margin-top:8px;font-family:'IBM Plex Mono',monospace;}
+
+  section.panel{display:none;padding:40px 0 64px;}
+  section.panel.active{display:block;}
+
+  /* apresentacao */
+  .grid-2{display:grid;grid-template-columns:1.1fr .9fr;gap:36px;}
+  .card{
+    background:var(--paper-raised);border:1px solid var(--line);border-radius:6px;padding:22px 24px;
+  }
+  .card h3{font-size:16px;margin-bottom:10px;}
+  .kv{display:grid;grid-template-columns:120px 1fr;gap:6px 12px;font-size:14px;margin-top:14px;}
+  .kv dt{color:var(--ink-mute);font-family:'IBM Plex Mono',monospace;font-size:12px;text-transform:uppercase;letter-spacing:.04em;}
+  .kv dd{margin:0;color:var(--ink);}
+  .dims{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:18px;}
+  .dims div{
+    background:var(--accent-soft);border-radius:4px;padding:12px 8px;text-align:center;
+    font-size:12.5px;color:var(--accent);font-weight:500;
+  }
+
+  /* equipe */
+  .team-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;}
+  .team-card{background:var(--paper-raised);border:1px solid var(--line);border-radius:6px;padding:20px;}
+  .avatar{
+    width:44px;height:44px;border-radius:50%;background:var(--accent);color:#fff;
+    display:flex;align-items:center;justify-content:center;font-family:'Fraunces',serif;font-size:16px;margin-bottom:12px;
+  }
+  .team-card h3{font-size:15px;margin-bottom:2px;}
+  .team-card .role{font-size:13px;color:var(--ink-soft);margin-bottom:6px;}
+  .team-card .inst{font-size:12px;color:var(--ink-mute);font-family:'IBM Plex Mono',monospace;}
+
+  /* dados espaciais */
+  .map-layout{display:grid;grid-template-columns:250px 1fr;gap:18px;}
+  .layer-panel{background:var(--paper-raised);border:1px solid var(--line);border-radius:6px;padding:18px;height:fit-content;}
+  .layer-panel h3{font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--ink-mute);font-family:'IBM Plex Mono',monospace;margin-bottom:12px;}
+  .layer-item{display:flex;align-items:center;gap:8px;font-size:13.5px;padding:6px 0;border-bottom:1px solid var(--line);}
+  .layer-item:last-of-type{border-bottom:none;}
+  #map{height:440px;border-radius:6px;border:1px solid var(--line);}
+  .drive-box{
+    margin-top:18px;padding-top:16px;border-top:1px dashed var(--line-strong);
+  }
+  .drive-box p{font-size:12.5px;color:var(--ink-mute);margin:0 0 10px;}
+  .btn{
+    display:inline-block;background:var(--accent);color:#fff;text-decoration:none;
+    font-size:13.5px;font-weight:500;padding:9px 14px;border-radius:4px;border:none;cursor:pointer;
+  }
+  .btn.ghost{background:none;color:var(--accent);border:1px solid var(--accent);}
+
+  /* documentos */
+  .doc-group{margin-bottom:30px;}
+  .doc-group h3{font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--ink-mute);font-family:'IBM Plex Mono',monospace;margin-bottom:10px;}
+  .doc-row{
+    display:flex;justify-content:space-between;align-items:center;
+    padding:14px 16px;background:var(--paper-raised);border:1px solid var(--line);border-radius:5px;margin-bottom:8px;
+  }
+  .doc-row .title{font-size:14.5px;font-weight:500;}
+  .doc-row .meta{font-size:12.5px;color:var(--ink-mute);margin-top:2px;}
+  .doc-row a{font-size:13px;font-weight:500;white-space:nowrap;margin-left:16px;}
+
+  /* footer */
+  footer.site{border-top:1px solid var(--line);padding:26px 0;margin-top:20px;}
+  .funding{display:flex;align-items:center;gap:16px;font-size:12.5px;color:var(--ink-mute);}
+  .funding .logo-box{
+    width:64px;height:32px;border:1px dashed var(--line-strong);border-radius:4px;
+    display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--ink-mute);
+    font-family:'IBM Plex Mono',monospace;
+  }
+
+  @media (max-width:760px){
+    .grid-2, .map-layout, .team-grid{grid-template-columns:1fr;}
+    nav.tabs{overflow-x:auto;}
+    .dims{grid-template-columns:repeat(2,1fr);}
+  }
+</style>
+</head>
+<body>
+
+<header class="site">
+  <div class="wrap topbar">
+    <div class="wordmark">
+      <span class="mark">IPSUDI</span>
+      <span class="sub">Índice de Privação Social · Uberlândia</span>
+    </div>
+    <nav class="tabs">
+      <button data-tab="apresentacao" class="active">Apresentação</button>
+      <button data-tab="equipe">Equipe</button>
+      <button data-tab="dados">Dados espaciais</button>
+      <button data-tab="documentos">Documentos</button>
+    </nav>
+  </div>
+</header>
+
+<div class="hero wrap">
+  <h1>A pobreza urbana de Uberlândia, mapeada setor por setor</h1>
+  <p class="lede">Um modelo multicritério aplicado aos 1.829 setores censitários da área urbana, a partir de 15 indicadores de renda, educação, demografia, entorno e domicílio do Censo IBGE 2022.</p>
+  <div class="scale-strip">
+    <div class="c1">Muito baixo</div>
+    <div class="c2">Baixo</div>
+    <div class="c3">Médio</div>
+    <div class="c4">Alto</div>
+    <div class="c5">Muito alto</div>
+  </div>
+  <p class="scale-caption">escala do IPSUDI · 0 (sem privação) a 1 (privação máxima)</p>
+</div>
+
+<!-- APRESENTAÇÃO -->
+<section class="panel active" id="apresentacao">
+  <div class="wrap grid-2">
+    <div>
+      <h2 style="font-size:22px;">Sobre o índice</h2>
+      <p>O Índice de Privação Social de Uberlândia (IPSUDI) sintetiza múltiplas dimensões da pobreza urbana em um único indicador, calculado por setor censitário. Os indicadores foram padronizados por normalização linear, ponderados com Análise Hierárquica de Processo (AHP) e agregados por combinação linear ponderada.</p>
+      <p>Os resultados mostram bolsões de elevada privação social na zona periférica de Uberlândia, contrastando com áreas de baixa privação nas regiões central, sul e parte da região leste — um padrão espacialmente estruturado e socialmente determinado.</p>
+      <h3 style="font-size:16px;margin-top:26px;">Dimensões avaliadas</h3>
+      <div class="dims">
+        <div>Renda</div>
+        <div>Educação</div>
+        <div>Demografia</div>
+        <div>Entorno</div>
+        <div>Domicílio</div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Ficha do projeto</h3>
+      <dl class="kv">
+        <dt>Título</dt><dd>Índice de Privação Social (IPS): Avaliação Multicritério da Pobreza Urbana em Uberlândia, MG</dd>
+        <dt>Execução</dt><dd>Universidade Federal de Uberlândia (UFU)</dd>
+        <dt>Financiamento</dt><dd>CNPq — Chamada MCTI Nº 10/2023, Faixa A</dd>
+        <dt>Vigência</dt><dd>2024 – 2027</dd>
+        <dt>Processo</dt><dd>404743/2023-4</dd>
+        <dt>Fonte de dados</dt><dd>Censo Demográfico IBGE 2022</dd>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<!-- EQUIPE -->
+<section class="panel" id="equipe">
+  <div class="wrap">
+    <h2 style="font-size:22px;">Equipe</h2>
+    <p style="color:var(--ink-soft);max-width:600px;margin-bottom:26px;">Pesquisadores responsáveis pela concepção, metodologia e execução do projeto.</p>
+    <div class="team-grid">
+      <div class="team-card">
+        <div class="avatar">RF</div>
+        <h3>Rivaldo Faria</h3>
+        <div class="role">Coordenação · Curadoria e análise de dados</div>
+        <div class="inst">UFU</div>
+      </div>
+      <div class="team-card">
+        <div class="avatar">LB</div>
+        <h3>Ligia Vizeu Barrozo</h3>
+        <div class="role">Metodologia · Supervisão</div>
+        <div class="inst">USP</div>
+      </div>
+      <div class="team-card" style="border-style:dashed;color:var(--ink-mute);display:flex;align-items:center;justify-content:center;text-align:center;font-size:13px;">
+        + adicionar colaborador
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DADOS ESPACIAIS -->
+<section class="panel" id="dados">
+  <div class="wrap">
+    <h2 style="font-size:22px;">Acesso aos dados espaciais</h2>
+    <p style="color:var(--ink-soft);max-width:620px;margin-bottom:22px;">Explore o IPSUDI e seus indicadores por setor censitário. Para os dados completos (shapefiles, tabelas), acesse a pasta compartilhada no Drive.</p>
+    <div class="map-layout">
+      <div class="layer-panel">
+        <h3>Camadas</h3>
+        <label class="layer-item"><input type="checkbox" checked> IPSUDI (índice final)</label>
+        <label class="layer-item"><input type="checkbox"> Renda (RNMRD)</label>
+        <label class="layer-item"><input type="checkbox"> Alfabetização</label>
+        <label class="layer-item"><input type="checkbox"> Raça/cor</label>
+        <label class="layer-item"><input type="checkbox"> Faixa etária</label>
+        <label class="layer-item"><input type="checkbox"> Favelas e comunidades</label>
+        <div class="drive-box">
+          <h3 style="margin-bottom:6px;">Dados brutos</h3>
+          <p>Planilhas e shapefiles completos, atualizados no Google Drive do projeto.</p>
+          <a class="btn" href="#" target="_blank">Abrir pasta no Drive ↗</a>
+        </div>
+      </div>
+      <div id="map"></div>
+    </div>
+  </div>
+</section>
+
+<!-- DOCUMENTOS -->
+<section class="panel" id="documentos">
+  <div class="wrap">
+    <h2 style="font-size:22px;">Documentos</h2>
+
+    <div class="doc-group">
+      <h3>Publicações</h3>
+      <div class="doc-row">
+        <div>
+          <div class="title">A Pobreza Avaliada como Privação Social: Aplicação de Modelo Multicritério na Cidade de Uberlândia, MG</div>
+          <div class="meta">Faria, R.; Barrozo, L. V. · Sociedade & Natureza, v.38, 2026</div>
+        </div>
+        <a href="#" target="_blank">Baixar PDF ↗</a>
+      </div>
+    </div>
+
+    <div class="doc-group">
+      <h3>Relatórios técnicos</h3>
+      <div class="doc-row">
+        <div>
+          <div class="title">Relatório parcial de execução — CNPq</div>
+          <div class="meta">a publicar</div>
+        </div>
+        <a href="#" style="color:var(--ink-mute);">em breve</a>
+      </div>
+    </div>
+
+    <div class="doc-group">
+      <h3>Outros materiais</h3>
+      <div class="doc-row">
+        <div>
+          <div class="title">Apresentações e pôsteres</div>
+          <div class="meta">a publicar</div>
+        </div>
+        <a href="#" style="color:var(--ink-mute);">em breve</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="site">
+  <div class="wrap funding">
+    <div class="logo-box">CNPq</div>
+    <span>Projeto financiado pelo Conselho Nacional de Desenvolvimento Científico e Tecnológico (CNPq) — Chamada MCTI Nº 10/2023, Faixa A, Grupos Emergentes. Processo 404743/2023-4.</span>
+  </div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+<script>
+  // tabs
+  const buttons = document.querySelectorAll('nav.tabs button');
+  const panels = document.querySelectorAll('section.panel');
+  buttons.forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      buttons.forEach(b=>b.classList.remove('active'));
+      panels.forEach(p=>p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById(btn.dataset.tab).classList.add('active');
+      if(btn.dataset.tab==='dados'){ setTimeout(()=>map.invalidateSize(),50); }
+    });
+  });
+
+  // map — centered on Uberlândia
+  const map = L.map('map').setView([-18.9186, -48.2772], 12);
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+    attribution: '&copy; OpenStreetMap, &copy; CARTO',
+    maxZoom: 19
+  }).addTo(map);
+</script>
+
+</body>
+</html>

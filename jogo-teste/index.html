@@ -79,8 +79,8 @@ function orientationHandler(e){if(!gyroOn||!Number.isFinite(e.alpha)||!Number.is
  if(Math.abs(da)>45||Math.abs(db)>45){baseAlpha=alpha;baseBeta=beta;return}
  const screenAngle=screen.orientation?.angle??window.orientation??0;
  const landscape=Math.abs(screenAngle)===90;
- const horizontal=landscape?beta-baseBeta:angularDelta(alpha,baseAlpha);
- const vertical=landscape?angularDelta(alpha,baseAlpha):beta-baseBeta;
+ const horizontal=landscape?-(beta-baseBeta):angularDelta(alpha,baseAlpha);
+ const vertical=landscape?-angularDelta(alpha,baseAlpha):beta-baseBeta;
  const targetYaw=Math.max(-1.2,Math.min(1.2,-horizontal*Math.PI/180*.32));
  const targetPitch=Math.max(-.65,Math.min(.65,-vertical*Math.PI/180*.26));
  if(Math.abs(targetYaw-gyroYaw)>.008)gyroYaw+=(targetYaw-gyroYaw)*.07;
